@@ -1,12 +1,13 @@
--- Small, hand-made tennis database for tests. Mirrors the tables and columns server.py queries.
+-- Small, hand-made tennis database for tests. Uses the schema from tennis-data-pipeline.
 -- All ids, results, scores, seeds and ranks are made up.
 --
 -- Things worth knowing when writing tests against it:
 --   * Two players share the name 'Sam Taylor' (A006 is ATP, W006 is WTA), for search_player's "returns every player".
 --   * A005 (Carlos Alcaraz) and W005 (Iga Swiatek) have no matches.
---   * ATP and WTA editions of the same event share a tid ('2024-AO', '2024-WIM', '2025-RG'); the tour
---     column tells them apart, so joins must filter on tour.
---   * '2025-IW' is ATP only and '2025-WTAF' is WTA only.
+--   * ATP and WTA editions of the same event share a tid (2024580 Australian Open, 2024540 Wimbledon,
+--     2025520 Roland Garros); the tour column tells them apart, so joins must filter on tour.
+--   * 2025404 (Indian Wells) is ATP only and 2025808 (WTA Finals) is WTA only.
+--   * Serve stats are NULL for ATP (2025404, 1) and WTA (2024580, 3), as when stats weren't recorded.
 --   * Head-to-heads: Djokovic-Nadal 1-2, Djokovic-Federer 3-0, Serena-Venus 2-0, Serena-Sharapova 1-1.
 --   * Rankings has ATP players only, on two dates (2025-01-06 and 2025-11-10).
 
@@ -151,77 +152,78 @@ create table TableCounts
      row_count   integer
 );
 
-INSERT INTO Metadata VALUES ('2025-11-10T06:00:00+00:00', '2025-11-03', '3');
+INSERT INTO Metadata (built_at, schema_version, last_tournament_date) VALUES
+    ('2025-11-10T06:00:00+00:00', '3', '2025-11-03');
 
-INSERT INTO Players VALUES
+INSERT INTO Players (pid, name, birthdate, height, turned_pro, birthplace, coaches, dominant_hand, backhand, nationality) VALUES
     -- ATP
-    ('A001', 'Novak Djokovic',  'SRB', '1987-05-22', 'Belgrade, Serbia'),
-    ('A002', 'Rafael Nadal',    'ESP', '1986-06-03', 'Manacor, Spain'),
-    ('A003', 'Roger Federer',   'SUI', '1981-08-08', 'Basel, Switzerland'),
-    ('A004', 'Andy Murray',     'GBR', '1987-05-15', 'Glasgow, Scotland'),
-    ('A005', 'Carlos Alcaraz',  'ESP', '2003-05-05', 'El Palmar, Spain'),
-    ('A006', 'Sam Taylor',      'USA', '1999-02-11', NULL),
+    ('A001', 'Novak Djokovic', '1987-05-22', 188, 2003, 'Belgrade, Serbia', 'Marian Vajda, Goran Ivanisevic', 'R', 'Two-Handed', 'SRB'),
+    ('A002', 'Rafael Nadal', '1986-06-03', 185, 2001, 'Manacor, Spain', 'Carlos Moya', 'L', 'Two-Handed', 'ESP'),
+    ('A003', 'Roger Federer', '1981-08-08', 185, 1998, 'Basel, Switzerland', 'Severin Luthi, Ivan Ljubicic', 'R', 'One-Handed', 'SUI'),
+    ('A004', 'Andy Murray', '1987-05-15', 191, 2005, 'Glasgow, Scotland', 'Ivan Lendl', 'R', 'Two-Handed', 'GBR'),
+    ('A005', 'Carlos Alcaraz', '2003-05-05', 183, 2018, 'El Palmar, Spain', 'Juan Carlos Ferrero', 'R', 'Two-Handed', 'ESP'),
+    ('A006', 'Sam Taylor', '1999-02-11', NULL, NULL, NULL, NULL, 'R', NULL, 'USA'),
     -- WTA
-    ('W001', 'Serena Williams', 'USA', '1981-09-26', 'Saginaw, Michigan, USA'),
-    ('W002', 'Venus Williams',  'USA', '1980-06-17', 'Lynwood, California, USA'),
-    ('W003', 'Maria Sharapova', 'RUS', '1987-04-19', 'Nyagan, Russia'),
-    ('W004', 'Simona Halep',    'ROU', '1991-09-27', 'Constanta, Romania'),
-    ('W005', 'Iga Swiatek',     'POL', '2001-05-31', 'Warsaw, Poland'),
-    ('W006', 'Sam Taylor',      'AUS', '2000-10-04', NULL);
+    ('W001', 'Serena Williams', '1981-09-26', 175, 1995, 'Saginaw, Michigan, USA', 'Patrick Mouratoglou', 'R', 'Two-Handed', 'USA'),
+    ('W002', 'Venus Williams', '1980-06-17', 185, 1994, 'Lynwood, California, USA', 'David Witt', 'R', 'Two-Handed', 'USA'),
+    ('W003', 'Maria Sharapova', '1987-04-19', 188, 2001, 'Nyagan, Russia', 'Sven Groeneveld', 'R', 'Two-Handed', 'RUS'),
+    ('W004', 'Simona Halep', '1991-09-27', 168, 2006, 'Constanta, Romania', 'Darren Cahill', 'R', 'Two-Handed', 'ROU'),
+    ('W005', 'Iga Swiatek', '2001-05-31', 176, 2016, 'Warsaw, Poland', 'Wim Fissette', 'R', 'Two-Handed', 'POL'),
+    ('W006', 'Sam Taylor', '2000-10-04', NULL, NULL, NULL, NULL, 'L', 'Two-Handed', 'AUS');
 
-INSERT INTO Tournaments VALUES
-    ('2024-AO',   'Australian Open', '2024-01-15', 'atp'),
-    ('2024-AO',   'Australian Open', '2024-01-15', 'wta'),
-    ('2024-WIM',  'Wimbledon',       '2024-07-01', 'atp'),
-    ('2024-WIM',  'Wimbledon',       '2024-07-01', 'wta'),
-    ('2025-IW',   'Indian Wells',    '2025-03-03', 'atp'),
-    ('2025-RG',   'Roland Garros',   '2025-05-26', 'atp'),
-    ('2025-RG',   'Roland Garros',   '2025-05-26', 'wta'),
-    ('2025-WTAF', 'WTA Finals',      '2025-11-03', 'wta');
+INSERT INTO Tournaments (tid, tour, name, surface, draw_size, tourney_level, indoor, date) VALUES
+    (2024580, 'atp', 'Australian Open', 'Hard', '128', 'G', 0, '2024-01-15'),
+    (2024580, 'wta', 'Australian Open', 'Hard', '128', 'G', 0, '2024-01-15'),
+    (2024540, 'atp', 'Wimbledon', 'Grass', '128', 'G', 0, '2024-07-01'),
+    (2024540, 'wta', 'Wimbledon', 'Grass', '128', 'G', 0, '2024-07-01'),
+    (2025404, 'atp', 'Indian Wells', 'Hard', '96', 'M', 0, '2025-03-03'),
+    (2025520, 'atp', 'Roland Garros', 'Clay', '128', 'G', 0, '2025-05-26'),
+    (2025520, 'wta', 'Roland Garros', 'Clay', '128', 'G', 0, '2025-05-26'),
+    (2025808, 'wta', 'WTA Finals', 'Hard', '8', 'F', 1, '2025-11-03');
 
-INSERT INTO ATPMatches VALUES
-    -- 2024 Australian Open
-    ('2024-AO',  1, 'R16', 'A004', 'Andy Murray',    8,    12,  'A006', 'Sam Taylor',     NULL, 87, '6-4 6-3 7-6(5)',       142),
-    ('2024-AO',  2, 'QF',  'A001', 'Novak Djokovic', 1,    1,   'A004', 'Andy Murray',    8,    12, '6-3 6-2 6-4',          118),
-    ('2024-AO',  3, 'SF',  'A001', 'Novak Djokovic', 1,    1,   'A003', 'Roger Federer',  3,    3,  '7-6(4) 6-4 6-3',       165),
-    ('2024-AO',  4, 'F',   'A002', 'Rafael Nadal',   2,    2,   'A001', 'Novak Djokovic', 1,    1,  '6-7(3) 6-4 3-6 7-5 6-4', 291),
-    -- 2024 Wimbledon
-    ('2024-WIM', 1, 'QF',  'A003', 'Roger Federer',  2,    3,   'A004', 'Andy Murray',    6,    10, '6-4 6-4 6-2',          124),
-    ('2024-WIM', 2, 'SF',  'A001', 'Novak Djokovic', 1,    1,   'A002', 'Rafael Nadal',   3,    2,  '6-3 3-6 7-6(2) 6-4',   210),
-    ('2024-WIM', 3, 'F',   'A001', 'Novak Djokovic', 1,    1,   'A003', 'Roger Federer',  2,    3,  '7-6(5) 6-1 7-6(4)',    170),
-    -- 2025 Indian Wells
-    ('2025-IW',  1, 'R32', 'A006', 'Sam Taylor',     NULL, 64,  'A002', 'Rafael Nadal',   2,    2,  '7-5 6-7(6) 6-4',       178),
-    ('2025-IW',  2, 'SF',  'A001', 'Novak Djokovic', 1,    1,   'A003', 'Roger Federer',  3,    4,  '6-4 6-4',              95),
-    ('2025-IW',  3, 'F',   'A001', 'Novak Djokovic', 1,    1,   'A006', 'Sam Taylor',     NULL, 64, '6-2 6-1',              61),
-    -- 2025 Roland Garros
-    ('2025-RG',  1, 'QF',  'A002', 'Rafael Nadal',   2,    2,   'A004', 'Andy Murray',    9,    14, '6-1 6-2 6-3',          112),
-    ('2025-RG',  2, 'SF',  'A002', 'Rafael Nadal',   2,    2,   'A003', 'Roger Federer',  4,    4,  '6-3 6-4 6-2',          131),
-    ('2025-RG',  3, 'F',   'A002', 'Rafael Nadal',   2,    2,   'A001', 'Novak Djokovic', 1,    1,  '6-4 6-3 2-6 7-5',      224);
+INSERT INTO ATPMatches (tourney_id, match_num, wid, wseed, wname, wrank, wrank_points, lid, lseed, lname, lrank, lrank_points, score, best_of, round, minutes, w_ace, w_df, w_svpt, w_1stIn, w_1stWon, w_2ndWon, w_SvGms, w_bpSaved, w_bpFaced, l_ace, l_df, l_svpt, l_1stIn, l_1stWon, l_2ndWon, l_SvGms, l_bpSaved, l_bpFaced) VALUES
+    (2024580, 1, 'A004', 8, 'Andy Murray', 12, 2480, 'A006', NULL, 'Sam Taylor', 87, 750, '6-4 6-3 7-6(5)', 5, 'R16', 142, 6, 4, 104, 61, 46, 19, 16, 0, 1, 2, 1, 89, 54, 35, 16, 16, 3, 6),
+    (2024580, 2, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A004', 8, 'Andy Murray', 12, 2480, '6-3 6-2 6-4', 5, 'QF', 118, 10, 4, 79, 53, 34, 12, 14, 0, 3, 5, 3, 87, 48, 34, 17, 13, 1, 4),
+    (2024580, 3, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A003', 3, 'Roger Federer', 3, 5690, '7-6(4) 6-4 6-3', 5, 'SF', 165, 6, 0, 94, 54, 39, 20, 16, 0, 1, 13, 2, 91, 50, 35, 24, 16, 6, 8),
+    (2024580, 4, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A001', 1, 'Novak Djokovic', 1, 11000, '6-7(3) 6-4 3-6 7-5 6-4', 5, 'F', 291, 12, 1, 186, 128, 97, 31, 27, 1, 3, 5, 4, 153, 97, 77, 30, 27, 7, 11),
+    (2024540, 1, 'A003', 2, 'Roger Federer', 3, 5690, 'A004', 6, 'Andy Murray', 10, 2760, '6-4 6-4 6-2', 5, 'QF', 124, 15, 3, 79, 45, 35, 17, 14, 1, 5, 6, 4, 95, 53, 35, 23, 14, 5, 5),
+    (2024540, 2, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A002', 3, 'Rafael Nadal', 2, 7260, '6-3 3-6 7-6(2) 6-4', 5, 'SF', 210, 12, 5, 147, 101, 67, 21, 21, 3, 4, 15, 5, 114, 63, 46, 30, 20, 3, 4),
+    (2024540, 3, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A003', 2, 'Roger Federer', 3, 5690, '7-6(5) 6-1 7-6(4)', 5, 'F', 170, 2, 3, 112, 61, 48, 28, 17, 2, 2, 7, 3, 89, 54, 39, 17, 16, 3, 3),
+    (2025404, 1, 'A006', NULL, 'Sam Taylor', 64, 910, 'A002', 2, 'Rafael Nadal', 2, 7260, '7-5 6-7(6) 6-4', 3, 'R32', 178, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+    (2025404, 2, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A003', 3, 'Roger Federer', 4, 4790, '6-4 6-4', 3, 'SF', 95, 15, 1, 57, 34, 26, 13, 10, 2, 4, 4, 1, 68, 42, 32, 14, 10, 3, 5),
+    (2025404, 3, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A006', NULL, 'Sam Taylor', 64, 910, '6-2 6-1', 3, 'F', 61, 8, 4, 45, 27, 18, 9, 8, 0, 1, 9, 2, 42, 26, 19, 7, 7, 1, 1),
+    (2025520, 1, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A004', 9, 'Andy Murray', 14, 2260, '6-1 6-2 6-3', 5, 'QF', 112, 14, 5, 78, 46, 30, 18, 12, 6, 6, 11, 3, 80, 53, 40, 15, 12, 0, 0),
+    (2025520, 2, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A003', 4, 'Roger Federer', 4, 4790, '6-3 6-4 6-2', 5, 'SF', 131, 2, 2, 78, 47, 31, 15, 14, 2, 7, 6, 4, 72, 41, 26, 15, 13, 0, 4),
+    (2025520, 3, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A001', 1, 'Novak Djokovic', 1, 11000, '6-4 6-3 2-6 7-5', 5, 'F', 224, 5, 2, 110, 62, 44, 27, 20, 2, 2, 8, 3, 125, 87, 59, 18, 19, 7, 7);
 
-INSERT INTO WTAMatches VALUES
-    -- 2024 Australian Open
-    ('2024-AO',   1, 'QF', 'W001', 'Serena Williams', 1, 1, 'W004', 'Simona Halep',    5,    6,  '6-3 6-4',       84),
-    ('2024-AO',   2, 'SF', 'W001', 'Serena Williams', 1, 1, 'W002', 'Venus Williams',  4,    5,  '6-4 7-5',       96),
-    ('2024-AO',   3, 'SF', 'W003', 'Maria Sharapova', 2, 2, 'W006', 'Sam Taylor',      NULL, 71, '6-1 6-2',       58),
-    ('2024-AO',   4, 'F',  'W003', 'Maria Sharapova', 2, 2, 'W001', 'Serena Williams', 1,    1,  '4-6 6-3 6-4',   142),
-    -- 2024 Wimbledon
-    ('2024-WIM',  1, 'SF', 'W002', 'Venus Williams',  3, 4, 'W003', 'Maria Sharapova', 2,    2,  '7-6(3) 6-4',    101),
-    ('2024-WIM',  2, 'F',  'W001', 'Serena Williams', 1, 1, 'W002', 'Venus Williams',  3,    4,  '6-2 6-4',       79),
-    -- 2025 Roland Garros
-    ('2025-RG',   1, 'SF', 'W004', 'Simona Halep',    3, 3, 'W001', 'Serena Williams', 1,    1,  '6-4 3-6 6-3',   131),
-    ('2025-RG',   2, 'F',  'W004', 'Simona Halep',    3, 3, 'W003', 'Maria Sharapova', 2,    2,  '6-2 6-3',       77),
-    -- 2025 WTA Finals
-    ('2025-WTAF', 1, 'RR', 'W001', 'Serena Williams', 1, 1, 'W003', 'Maria Sharapova', 3,    3,  '6-3 6-3',       74),
-    ('2025-WTAF', 2, 'F',  'W001', 'Serena Williams', 1, 1, 'W004', 'Simona Halep',    2,    2,  '7-5 6-4',       98);
+INSERT INTO WTAMatches (tourney_id, match_num, wid, wseed, wname, wrank, wrank_points, lid, lseed, lname, lrank, lrank_points, score, best_of, round, minutes, w_ace, w_df, w_svpt, w_1stIn, w_1stWon, w_2ndWon, w_SvGms, w_bpSaved, w_bpFaced, l_ace, l_df, l_svpt, l_1stIn, l_1stWon, l_2ndWon, l_SvGms, l_bpSaved, l_bpFaced) VALUES
+    (2024580, 1, 'W001', 1, 'Serena Williams', 1, 11000, 'W004', 5, 'Simona Halep', 6, 3750, '6-3 6-4', 3, 'QF', 84, 12, 2, 64, 36, 24, 13, 10, 2, 5, 3, 5, 63, 37, 24, 13, 9, 2, 4),
+    (2024580, 2, 'W001', 1, 'Serena Williams', 1, 11000, 'W002', 4, 'Venus Williams', 5, 4190, '6-4 7-5', 3, 'SF', 96, 15, 1, 60, 38, 25, 11, 11, 2, 4, 13, 1, 72, 44, 33, 14, 11, 1, 4),
+    (2024580, 3, 'W003', 2, 'Maria Sharapova', 2, 7260, 'W006', NULL, 'Sam Taylor', 71, 850, '6-1 6-2', 3, 'SF', 58, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+    (2024580, 4, 'W003', 2, 'Maria Sharapova', 2, 7260, 'W001', 1, 'Serena Williams', 1, 11000, '4-6 6-3 6-4', 3, 'F', 142, 1, 0, 100, 62, 44, 22, 15, 5, 5, 13, 5, 88, 61, 44, 13, 14, 3, 5),
+    (2024540, 1, 'W002', 3, 'Venus Williams', 4, 4790, 'W003', 2, 'Maria Sharapova', 2, 7260, '7-6(3) 6-4', 3, 'SF', 101, 8, 1, 79, 52, 34, 14, 12, 0, 0, 13, 5, 71, 43, 34, 12, 11, 2, 3),
+    (2024540, 2, 'W001', 1, 'Serena Williams', 1, 11000, 'W002', 3, 'Venus Williams', 4, 4790, '6-2 6-4', 3, 'F', 79, 7, 5, 51, 29, 22, 11, 9, 1, 3, 12, 1, 58, 33, 25, 14, 9, 0, 3),
+    (2025520, 1, 'W004', 3, 'Simona Halep', 3, 5690, 'W001', 1, 'Serena Williams', 1, 11000, '6-4 3-6 6-3', 3, 'SF', 131, 10, 4, 84, 49, 31, 17, 14, 2, 7, 13, 5, 98, 64, 44, 16, 14, 0, 0),
+    (2025520, 2, 'W004', 3, 'Simona Halep', 3, 5690, 'W003', 2, 'Maria Sharapova', 2, 7260, '6-2 6-3', 3, 'F', 77, 5, 1, 52, 30, 23, 11, 9, 0, 1, 14, 1, 51, 31, 23, 10, 8, 3, 4),
+    (2025808, 1, 'W001', 1, 'Serena Williams', 1, 11000, 'W003', 3, 'Maria Sharapova', 3, 5690, '6-3 6-3', 3, 'RR', 74, 9, 1, 50, 33, 26, 9, 9, 1, 4, 3, 3, 49, 33, 23, 7, 9, 0, 1),
+    (2025808, 2, 'W001', 1, 'Serena Williams', 1, 11000, 'W004', 2, 'Simona Halep', 2, 7260, '7-5 6-4', 3, 'F', 98, 4, 1, 63, 35, 26, 16, 11, 0, 0, 13, 0, 69, 38, 25, 18, 11, 0, 4);
 
-INSERT INTO Rankings VALUES
-    ('2025-01-06', 1, 'A001', 11055),
-    ('2025-01-06', 2, 'A002', 9230),
-    ('2025-01-06', 3, 'A003', 7600),
-    ('2025-01-06', 4, 'A004', 4120),
-    ('2025-01-06', 5, 'A005', 3900),
-    ('2025-11-10', 1, 'A002', 10480),
-    ('2025-11-10', 2, 'A001', 10150),
-    ('2025-11-10', 3, 'A005', 6200),
-    ('2025-11-10', 4, 'A003', 5300),
-    ('2025-11-10', 5, 'A006', 3010);
+INSERT INTO Rankings (pid, rank, points, date) VALUES
+    ('A001', 1, 11055, '2025-01-06'),
+    ('A002', 2, 9230, '2025-01-06'),
+    ('A003', 3, 7600, '2025-01-06'),
+    ('A004', 4, 4120, '2025-01-06'),
+    ('A005', 5, 3900, '2025-01-06'),
+    ('A002', 1, 10480, '2025-11-10'),
+    ('A001', 2, 10150, '2025-11-10'),
+    ('A005', 3, 6200, '2025-11-10'),
+    ('A003', 4, 5300, '2025-11-10'),
+    ('A006', 5, 3010, '2025-11-10');
+
+INSERT INTO TableCounts (table_name, row_count) VALUES
+    ('ATPMatches', 13),
+    ('WTAMatches', 10),
+    ('Tournaments', 8),
+    ('Players', 12),
+    ('Rankings', 10),
+    ('Metadata', 1);
