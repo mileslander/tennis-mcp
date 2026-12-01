@@ -10,67 +10,148 @@
 --   * Head-to-heads: Djokovic-Nadal 1-2, Djokovic-Federer 3-0, Serena-Venus 2-0, Serena-Sharapova 1-1.
 --   * Rankings has ATP players only, on two dates (2025-01-06 and 2025-11-10).
 
-CREATE TABLE Metadata (
-    built_at             TEXT NOT NULL,  -- ISO 8601 with UTC offset
-    last_tournament_date TEXT NOT NULL   -- YYYY-MM-DD
+PRAGMA user_version = 3;
+
+create table ATPMatches
+    (tourney_id         integer,
+     match_num          integer,
+     wid                text,
+     wseed              integer,
+     wname              text,
+     wrank              integer,
+     wrank_points       integer,
+     lid                text,
+     lseed              integer,
+     lname              text,
+     lrank              integer,
+     lrank_points       integer,
+     score              text,
+     best_of            integer,
+     round              text,
+     minutes            integer,
+     w_ace              integer,
+     w_df               integer,
+     w_svpt             integer,
+     w_1stIn            integer,
+     w_1stWon           integer,
+     w_2ndWon           integer,
+     w_SvGms            integer,
+     w_bpSaved          integer,
+     w_bpFaced          integer,
+     l_ace              integer,
+     l_df               integer,
+     l_svpt             integer,
+     l_1stIn            integer,
+     l_1stWon           integer,
+     l_2ndWon           integer,
+     l_SvGms            integer,
+     l_bpSaved          integer,
+     l_bpFaced          integer,
+     primary key(tourney_id, match_num),
+     foreign key (wid) references Players(pid),
+     foreign key (lid) references Players(pid),
+     foreign key (tourney_id) references Tournaments(tid)
 );
 
-CREATE TABLE Players (
-    pid         TEXT PRIMARY KEY,
-    name        TEXT NOT NULL,
-    nationality TEXT,  -- IOC code
-    birthdate   TEXT,  -- YYYY-MM-DD
-    birthplace  TEXT
+create index idx_atp_wid   on ATPMatches(wid);
+create index idx_atp_lid   on ATPMatches(lid);
+create index idx_atp_wname on ATPMatches(wname);
+create index idx_atp_lname on ATPMatches(lname);
+
+create table WTAMatches
+    (tourney_id         integer,
+     match_num          integer,
+     wid                text,
+     wseed              integer,
+     wname              text,
+     wrank              integer,
+     wrank_points       integer,
+     lid                text,
+     lseed              integer,
+     lname              text,
+     lrank              integer,
+     lrank_points       integer,
+     score              text,
+     best_of            integer,
+     round              text,
+     minutes            integer,
+     w_ace              integer,
+     w_df               integer,
+     w_svpt             integer,
+     w_1stIn            integer,
+     w_1stWon           integer,
+     w_2ndWon           integer,
+     w_SvGms            integer,
+     w_bpSaved          integer,
+     w_bpFaced          integer,
+     l_ace              integer,
+     l_df               integer,
+     l_svpt             integer,
+     l_1stIn            integer,
+     l_1stWon           integer,
+     l_2ndWon           integer,
+     l_SvGms            integer,
+     l_bpSaved          integer,
+     l_bpFaced          integer,
+     primary key(tourney_id, match_num),
+     foreign key (wid) references Players(pid),
+     foreign key (lid) references Players(pid),
+     foreign key (tourney_id) references Tournaments(tid)
 );
 
-CREATE TABLE Tournaments (
-    tid  TEXT NOT NULL,
-    name TEXT NOT NULL,
-    date TEXT NOT NULL,  -- start date, YYYY-MM-DD
-    tour TEXT NOT NULL,  -- 'atp' | 'wta'
-    PRIMARY KEY (tid, tour)
+create index idx_wta_wid   on WTAMatches(wid);
+create index idx_wta_lid   on WTAMatches(lid);
+create index idx_wta_wname on WTAMatches(wname);
+create index idx_wta_lname on WTAMatches(lname);
+
+create table Tournaments
+    (tid            integer,
+     tour           text,
+     name           text,
+     surface        text,
+     draw_size      text,
+     tourney_level  text,
+     indoor         boolean,
+     date           date,
+     primary key (tid, tour)
 );
 
-CREATE TABLE ATPMatches (
-    tourney_id TEXT NOT NULL,
-    match_num  INTEGER NOT NULL,
-    round      TEXT NOT NULL,
-    wid        TEXT NOT NULL,
-    wname      TEXT NOT NULL,
-    wseed      INTEGER,
-    wrank      INTEGER,
-    lid        TEXT NOT NULL,
-    lname      TEXT NOT NULL,
-    lseed      INTEGER,
-    lrank      INTEGER,
-    score      TEXT,
-    minutes    INTEGER
+create table Players
+    (pid            text,
+     name           text,
+     birthdate      text,
+     height         integer,
+     turned_pro      integer,
+     birthplace     text,
+     coaches        text,
+     dominant_hand   text,
+     backhand       text,
+     nationality    text,
+     primary key(pid)
 );
 
-CREATE TABLE WTAMatches (
-    tourney_id TEXT NOT NULL,
-    match_num  INTEGER NOT NULL,
-    round      TEXT NOT NULL,
-    wid        TEXT NOT NULL,
-    wname      TEXT NOT NULL,
-    wseed      INTEGER,
-    wrank      INTEGER,
-    lid        TEXT NOT NULL,
-    lname      TEXT NOT NULL,
-    lseed      INTEGER,
-    lrank      INTEGER,
-    score      TEXT,
-    minutes    INTEGER
+create table Rankings
+    (pid            text,
+     rank           integer,
+     points         integer,
+     date           date,
+     primary key(pid, date)
 );
 
-CREATE TABLE Rankings (
-    date   TEXT NOT NULL,  -- YYYY-MM-DD
-    rank   INTEGER NOT NULL,
-    pid    TEXT NOT NULL,
-    points INTEGER
+create index idx_rankings_date on Rankings(date);
+
+create table Metadata
+    (built_at           text,
+     schema_version     text,
+     last_tournament_date    text
 );
 
-INSERT INTO Metadata VALUES ('2025-11-10T06:00:00+00:00', '2025-11-03');
+create table TableCounts
+    (table_name  text primary key,
+     row_count   integer
+);
+
+INSERT INTO Metadata VALUES ('2025-11-10T06:00:00+00:00', '2025-11-03', '3');
 
 INSERT INTO Players VALUES
     -- ATP
