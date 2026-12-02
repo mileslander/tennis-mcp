@@ -282,6 +282,9 @@ def top_n_players(num_players: int, date: str | None = None, start_ranking: int 
     if num_players > 100 or num_players < 1:
         raise ToolError("Invalid input: number of players must be in [1, 100]")
 
+    if start_ranking < 1:
+            raise ToolError("Invalid input: starting_ranking must be in [1, max(rank)]")
+
     date_str = "(SELECT MAX(date) FROM Rankings)" 
 
     if date:
@@ -347,6 +350,11 @@ def recent_matches(pid: str, num_matches: int, date: str | None = None) -> dict:
         "matches": [dict(match) for match in match_rows],
         **freshness
     }
+
+
+# @mcp.tool()
+# def match_dump(match identifier) -> dict:
+#     """Look up a specified match by match id, tournament id (find in search_match). Returns all data available on that match."""
 
 
 if __name__ == "__main__":
