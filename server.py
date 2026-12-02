@@ -197,8 +197,7 @@ def head_to_head(p1_id: str, p2_id: str) -> dict:
     }
 
 
-# Requires current ranking data: https://github.com/mileslander/tennis-data-pipeline/issues/3
-# @mcp.tool()
+@mcp.tool()
 def best_national_players(country: str, number_of_players: int = 5) -> dict:
     """Look up a country's best n players, default of 5 with 1 <= n <= 50. Uses standard three letter
     IOC abbreviations for countries, e.g. (GER, ARG). Returns each player's name, player id, ranking, 
@@ -225,8 +224,7 @@ def best_national_players(country: str, number_of_players: int = 5) -> dict:
     }
 
 
-# Requires current ranking data: https://github.com/mileslander/tennis-data-pipeline/issues/3
-# @mcp.tool()
+@mcp.tool()
 def current_ranking(pid: str) -> dict:
     """Find the current ranking of a player by player id (get a player's id from search_player)."""
 
@@ -247,7 +245,7 @@ def current_ranking(pid: str) -> dict:
 
 
 # Requires historical ranking: https://github.com/mileslander/tennis-data-pipeline/issues/4
-# @mcp.tool()
+@mcp.tool()
 def ranking_at_date(pid: str, date: str) -> dict:
     """Find the ranking of a player by player id at a specified date (get a player's id from search_player).
     Accepts dates of the form YYYY-MM-DD. Returns pid, name, rank, ranking points, date, and data freshness. """
@@ -272,8 +270,8 @@ def ranking_at_date(pid: str, date: str) -> dict:
 
     return {"pid": pid, "name": player["name"], **rank_row, **freshness}
 
-# Requires current and historical ranking: https://github.com/mileslander/tennis-data-pipeline/issues/3, https://github.com/mileslander/tennis-data-pipeline/issues/4
-# @mcp.tool()
+# Requires historical ranking: https://github.com/mileslander/tennis-data-pipeline/issues/4
+@mcp.tool()
 def top_n_players(num_players: int, date: str | None = None, start_ranking: int = 1) -> dict:
     """Look up the top num_players players from specified starting ranking at specified date (YYYY-MM-DD).
     Defaults to start rank of 1 and present rankings. Capped at 100 players. Returns
