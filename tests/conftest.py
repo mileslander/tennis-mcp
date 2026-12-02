@@ -20,9 +20,21 @@ def build_test_db(path: Path) -> Path:
 
 
 @pytest.fixture
-def test_db(tmp_path, monkeypatch):
-    """Point server.py at a fresh copy of the test database, with the refresh marked up to date."""
+def test_db(tmp_path, monkeypatch, fresh_state):
     path = build_test_db(tmp_path / "tennis_data.db")
     monkeypatch.setattr(server, "db_path", path)
-    monkeypatch.setattr(server.state, "status", "up_to_date")
+    fresh_state.status = "up_to_date"
+    return path
+
+
+@pytest.fixture
+def fresh_state(monkeypatch):
+    s = server.DbState()
+    monkeypatch.setattr(server, "state", s)
+    return s
+
+@pytest.fixture
+def missing_db(tmp_path, monkeypatch):
+    path = tmp_path / "missing.db"       
+    monkeypatch.setattr(server, "db_path", path)
     return path
