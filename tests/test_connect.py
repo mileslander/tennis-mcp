@@ -1,6 +1,6 @@
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
-import server
+import mcp_tennis as server
 
 @pytest.mark.usefixtures("missing_db")
 def test_connect_missing_db_failed(fresh_state):

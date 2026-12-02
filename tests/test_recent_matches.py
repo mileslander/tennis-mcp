@@ -1,6 +1,6 @@
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
-import server
+import mcp_tennis as server
 
 # Djokovic's (A001) matches in the test database, newest first.
 RG_2025_F = {"tournament": "Roland Garros", "date": "2025-05-26", "round": "F", "wname": "Rafael Nadal", "wseed": 2, "wrank": 2, "lname": "Novak Djokovic", "lseed": 1, "lrank": 1, "score": "6-4 6-3 2-6 7-5", "minutes": 224}

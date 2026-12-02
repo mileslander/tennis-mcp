@@ -1,5 +1,5 @@
 import pytest
-import server
+import mcp_tennis as server
 
 def test_freshness_fields(test_db):
     with server._connect() as conn:
