@@ -84,4 +84,4 @@ Tests run against a small fixture database built from `tests/data/test_db.sql`, 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/mileslander/tennis-mcp/blob/main/LICENSE).
