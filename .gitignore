@@ -3,3 +3,4 @@ __pycache__
 tennis_data.db
 tennis_data.db.tmp
 .DS_Store
+tests/data/test_db.sql
