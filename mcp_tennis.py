@@ -3,6 +3,7 @@ import sqlite3
 import sys
 import threading
 import urllib.error
+import platformdirs
 import urllib.request
 from contextlib import closing
 from datetime import datetime, timezone
@@ -17,7 +18,7 @@ DB_URL = "https://github.com/mileslander/tennis-data-pipeline/releases/download/
 
 mcp = MCPServer("Tennis MCP")
 
-db_path = Path(__file__).parent / "tennis_data.db"
+db_path = Path(platformdirs.user_cache_dir("mcp-tennis")) / "tennis_data.db"
 
 
 class DbState:
@@ -46,6 +47,7 @@ def _log(msg: str):
 def _refresh_db():
     tmp = db_path.with_suffix(".db.tmp")
     try:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
         req = urllib.request.Request(DB_URL)
         if db_path.exists():
             # Only send the file if it changed since our copy was written.
@@ -355,6 +357,9 @@ def recent_matches(pid: str, num_matches: int, date: str | None = None) -> dict:
 #     """Look up a specified match by match id, tournament id (find in search_match). Returns all data available on that match."""
 
 
-if __name__ == "__main__":
+def main():
     threading.Thread(target=_refresh_db, daemon=True).start()
     mcp.run()
+
+if __name__ == "__main__":
+    main()

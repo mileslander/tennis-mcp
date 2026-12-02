@@ -1,6 +1,6 @@
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
-import server
+import mcp_tennis as server
 
 @pytest.mark.usefixtures("test_db")
 def test_valid_num_players_input():

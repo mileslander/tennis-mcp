@@ -1,9 +1,7 @@
 import io
 import urllib.error
-
 import pytest
-
-import server
+import mcp_tennis as server
 
 
 class FakeResponse(io.BytesIO):

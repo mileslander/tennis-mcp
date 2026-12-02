@@ -1,11 +1,12 @@
 
 [project]
-name = "tennis-mcp"
-version = "1"
+name = "mcp-tennis"
+version = "0.1.0"
 description = "MCP Server for ATP and WTA match, player, and tournament data."
 requires-python = ">=3.11"
 dependencies = [
-    "mcp[cli]>=2.3.0"
+    "mcp[cli]>=2.3.0",
+    "platformdirs>=4.14.9",
 ]
 
 [dependency-groups]
@@ -15,3 +16,10 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[project.scripts]
+mcp-tennis = "mcp_tennis:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
