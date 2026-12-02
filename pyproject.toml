@@ -4,6 +4,8 @@ name = "mcp-tennis"
 version = "0.1.0"
 description = "MCP Server for ATP and WTA match, player, and tournament data."
 requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
 dependencies = [
     "mcp[cli]>=2.3.0",
     "platformdirs>=4.14.9",
