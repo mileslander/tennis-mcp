@@ -38,3 +38,20 @@ def missing_db(tmp_path, monkeypatch):
     path = tmp_path / "missing.db"       
     monkeypatch.setattr(server, "db_path", path)
     return path
+
+@pytest.fixture
+def fake_urlopen(monkeypatch):
+    """Call fake_urlopen(result): result is bytes to return, or an exception to raise.
+    Returns a list that collects the Request objects _refresh_db sends."""
+    requests = []
+
+    def install(result):
+        def fake(req, timeout=None):
+            requests.append(req)
+            if isinstance(result, Exception):
+                raise result
+            return FakeResponse(result)
+        monkeypatch.setattr(server.urllib.request, "urlopen", fake)
+        return requests
+
+    return install
