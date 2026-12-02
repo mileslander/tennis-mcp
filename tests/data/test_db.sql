@@ -10,6 +10,10 @@
 --   * Serve stats are NULL for ATP (2025404, 1) and WTA (2024580, 3), as when stats weren't recorded.
 --   * Head-to-heads: Djokovic-Nadal 1-2, Djokovic-Federer 3-0, Serena-Venus 2-0, Serena-Sharapova 1-1.
 --   * Rankings has ATP players only, on two dates (2025-01-06 and 2025-11-10).
+--   * Spain (ESP) has 6 players ranked on 2025-11-10, more than best_national_players' default of 5:
+--     Nadal 1, Alcaraz 3, Davidovich Fokina 6, Jodar 7, Carreno Busta 8, Bautista Agut 9.
+--     Bautista Agut (6) and Carreno Busta (7) were ranked differently on 2025-01-06.
+--   * A007-A010 have no matches. A009 (Rafael Jodar) has a NULL birthdate and birthplace.
 
 PRAGMA user_version = 3;
 
@@ -163,6 +167,10 @@ INSERT INTO Players (pid, name, birthdate, height, turned_pro, birthplace, coach
     ('A004', 'Andy Murray', '1987-05-15', 191, 2005, 'Glasgow, Scotland', 'Ivan Lendl', 'R', 'Two-Handed', 'GBR'),
     ('A005', 'Carlos Alcaraz', '2003-05-05', 183, 2018, 'El Palmar, Spain', 'Juan Carlos Ferrero', 'R', 'Two-Handed', 'ESP'),
     ('A006', 'Sam Taylor', '1999-02-11', NULL, NULL, NULL, NULL, 'R', NULL, 'USA'),
+    ('A007', 'Alejandro Davidovich Fokina', '1999-06-05', 183, 2017, 'Rincon de la Victoria, Spain', NULL, 'R', 'Two-Handed', 'ESP'),
+    ('A008', 'Pablo Carreno Busta', '1991-07-12', 188, 2009, 'Gijon, Spain', NULL, 'R', 'Two-Handed', 'ESP'),
+    ('A009', 'Rafael Jodar', NULL, NULL, NULL, NULL, NULL, 'R', 'Two-Handed', 'ESP'),
+    ('A010', 'Roberto Bautista Agut', '1988-04-14', 183, 2005, 'Castellon, Spain', NULL, 'R', 'Two-Handed', 'ESP'),
     -- WTA
     ('W001', 'Serena Williams', '1981-09-26', 175, 1995, 'Saginaw, Michigan, USA', 'Patrick Mouratoglou', 'R', 'Two-Handed', 'USA'),
     ('W002', 'Venus Williams', '1980-06-17', 185, 1994, 'Lynwood, California, USA', 'David Witt', 'R', 'Two-Handed', 'USA'),
@@ -214,16 +222,22 @@ INSERT INTO Rankings (pid, rank, points, date) VALUES
     ('A003', 3, 7600, '2025-01-06'),
     ('A004', 4, 4120, '2025-01-06'),
     ('A005', 5, 3900, '2025-01-06'),
+    ('A010', 6, 3450, '2025-01-06'),
+    ('A008', 7, 3100, '2025-01-06'),
     ('A002', 1, 10480, '2025-11-10'),
     ('A001', 2, 10150, '2025-11-10'),
     ('A005', 3, 6200, '2025-11-10'),
     ('A003', 4, 5300, '2025-11-10'),
-    ('A006', 5, 3010, '2025-11-10');
+    ('A006', 5, 3010, '2025-11-10'),
+    ('A007', 6, 2850, '2025-11-10'),
+    ('A009', 7, 2400, '2025-11-10'),
+    ('A008', 8, 2100, '2025-11-10'),
+    ('A010', 9, 1950, '2025-11-10');
 
 INSERT INTO TableCounts (table_name, row_count) VALUES
     ('ATPMatches', 13),
     ('WTAMatches', 10),
     ('Tournaments', 8),
-    ('Players', 12),
-    ('Rankings', 10),
+    ('Players', 16),
+    ('Rankings', 16),
     ('Metadata', 1);
