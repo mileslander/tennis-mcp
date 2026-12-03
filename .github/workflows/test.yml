@@ -15,10 +15,53 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
 
+  server-json:
+    # Validates server.json on every PR and push, so a bad file is caught
+    # long before a release. Also hands the verified mcp-publisher binary to
+    # publish-registry, so it is downloaded and verified in one place.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1  # pinned; bump deliberately
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+
+      - name: Keep mcp-publisher for the registry job
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-publisher
+          path: mcp-publisher
+          retention-days: 1
+
   publish:
-    # Runs only for version tags (e.g. v0.1.0), and only after the tests pass.
+    # Runs only for version tags (e.g. v0.1.0), and only after the tests pass
+    # and server.json is valid, so nothing reaches PyPI that the registry
+    # would then reject.
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, server-json]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -26,12 +69,57 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - name: Check tag matches pyproject version
+      - name: Check tag matches pyproject and server.json versions
         run: |
           version="v$(uv version --short)"
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match pyproject version $version"
             exit 1
           fi
+          # Fail before anything reaches PyPI if server.json wasn't bumped too.
+          server="v$(jq -r .version server.json)"
+          package="v$(jq -r '.packages[0].version' server.json)"
+          if [ "$server" != "$GITHUB_REF_NAME" ] || [ "$package" != "$GITHUB_REF_NAME" ]; then
+            echo "server.json versions ($server, $package) do not match tag $GITHUB_REF_NAME"
+            exit 1
+          fi
       - run: uv build
       - run: uv publish
+
+  publish-registry:
+    # Lists the new version on the MCP Registry once it is on PyPI.
+    # If only this job fails, use "Re-run failed jobs": a full re-run would
+    # fail at uv publish, since the version is already on PyPI.
+    needs: [publish, server-json]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # MCP Registry GitHub OIDC login: no token stored in the repo
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch verified mcp-publisher
+        uses: actions/download-artifact@v4
+        with:
+          name: mcp-publisher
+
+      - name: Make mcp-publisher executable
+        # Artifacts don't keep file permissions.
+        run: chmod +x mcp-publisher
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish to MCP Registry
+        # PyPI can take a moment to serve a just-uploaded release, and the
+        # registry checks the package there, so retry a few times.
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mcp-publisher publish && exit 0
+            if [ "$attempt" -lt 5 ]; then
+              echo "Attempt $attempt failed; retrying in 30s"
+              sleep 30
+            fi
+          done
+          echo "Publishing to the MCP Registry failed after 5 attempts"
+          exit 1
