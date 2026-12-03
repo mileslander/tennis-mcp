@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mileslander/tennis-mcp",
+  "title": "Tennis",
+  "description": "ATP and WTA player profiles, head-to-heads, recent matches, and ATP rankings.",
+  "repository": {
+    "url": "https://github.com/mileslander/tennis-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-tennis",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
