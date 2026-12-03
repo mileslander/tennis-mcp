@@ -1,0 +1,205 @@
+{
+  "_doc": "Benchmark questions. Every question names a fixed date or a finished event, so its answer never changes as new data arrives. 'sql' is run by make_truth.py to build truth.json; 'shape' says how its result becomes the expected answer (value | row | column). 'schema' is the JSON Schema the answer must follow. 'match' says how run.py grades it: exact | within:N (numbers, +/- N) | text | list | set, or an object of field -> mode. 'tools' lists the MCP tools a sensible solution needs (checked to exist, not graded). Matches decided by walkover ('W/O') were never played, so they are left out, as official records do.",
+  "questions": [
+    {
+      "id": "s01",
+      "difficulty": "simple",
+      "question": "How tall is Carlos Alcaraz, in centimetres?",
+      "tools": ["search_player", "get_player_profile"],
+      "schema": {"type": "integer", "description": "Height in cm"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT height FROM Players WHERE name = 'Carlos Alcaraz'"
+    },
+    {
+      "id": "s02",
+      "difficulty": "simple",
+      "question": "In which town was Jannik Sinner born? Give the town's Italian name.",
+      "tools": ["search_player", "get_player_profile"],
+      "schema": {"type": "string", "description": "Town name"},
+      "match": "text",
+      "shape": "value",
+      "sql": "SELECT substr(birthplace, 1, instr(birthplace, ',') - 1) FROM Players WHERE name = 'Jannik Sinner'"
+    },
+    {
+      "id": "s03",
+      "difficulty": "simple",
+      "question": "Is Rafael Nadal left-handed or right-handed?",
+      "tools": ["search_player", "get_player_profile"],
+      "schema": {"type": "string", "enum": ["left", "right"]},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT CASE dominant_hand WHEN 'L' THEN 'left' WHEN 'R' THEN 'right' END FROM Players WHERE name = 'Rafael Nadal'"
+    },
+    {
+      "id": "s04",
+      "difficulty": "simple",
+      "question": "In what year did Taylor Fritz turn professional?",
+      "tools": ["search_player", "get_player_profile"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT turned_pro FROM Players WHERE name = 'Taylor Fritz'"
+    },
+    {
+      "id": "s05",
+      "difficulty": "simple",
+      "question": "Who was ranked world No. 1 in the ATP singles rankings as of 2026-12-03, and how many ranking points did they have?",
+      "tools": ["top_n_players"],
+      "schema": {"type": "object", "properties": {"name": {"type": "string"}, "points": {"type": "integer"}}, "required": ["name", "points"], "additionalProperties": false},
+      "match": {"name": "text", "points": "exact"},
+      "shape": "row",
+      "sql": "SELECT p.name, r.points FROM Rankings r JOIN Players p USING (pid) WHERE r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') AND r.rank = 1"
+    },
+    {
+      "id": "s06",
+      "difficulty": "simple",
+      "question": "What was Ben Shelton's ATP singles ranking as of 2026-12-03?",
+      "tools": ["search_player", "ranking_at_date"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT r.rank FROM Rankings r JOIN Players p USING (pid) WHERE p.name = 'Ben Shelton' AND r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03')"
+    },
+    {
+      "id": "s07",
+      "difficulty": "simple",
+      "question": "What was Jannik Sinner's ATP singles ranking in the rankings published on 2026-08-31?",
+      "tools": ["search_player", "ranking_at_date"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT r.rank FROM Rankings r JOIN Players p USING (pid) WHERE p.name = 'Jannik Sinner' AND r.date = '2026-08-31'"
+    },
+    {
+      "id": "s08",
+      "difficulty": "simple",
+      "question": "What is the career head-to-head record between Roger Federer and Rafael Nadal in matches they played against each other?",
+      "tools": ["search_player", "head_to_head"],
+      "schema": {"type": "object", "properties": {"federer_wins": {"type": "integer"}, "nadal_wins": {"type": "integer"}}, "required": ["federer_wins", "nadal_wins"], "additionalProperties": false},
+      "match": {"federer_wins": "exact", "nadal_wins": "exact"},
+      "shape": "row",
+      "sql": "WITH f AS (SELECT pid FROM Players WHERE name = 'Roger Federer'), n AS (SELECT pid FROM Players WHERE name = 'Rafael Nadal'), m AS (SELECT wid, lid FROM ATPMatches WHERE score NOT LIKE '%W/O%' AND ((wid = (SELECT pid FROM f) AND lid = (SELECT pid FROM n)) OR (wid = (SELECT pid FROM n) AND lid = (SELECT pid FROM f)))) SELECT SUM(wid = (SELECT pid FROM f)) AS federer_wins, SUM(wid = (SELECT pid FROM n)) AS nadal_wins FROM m"
+    },
+    {
+      "id": "s09",
+      "difficulty": "simple",
+      "question": "Who beat Novak Djokovic in the last ATP match he played before 2026-12-03?",
+      "tools": ["search_player", "recent_matches"],
+      "schema": {"type": "string", "description": "Winner's full name"},
+      "match": "text",
+      "shape": "value",
+      "sql": "SELECT a.wname FROM ATPMatches a JOIN Tournaments t ON a.tourney_id = t.tid AND t.tour = 'atp' JOIN Players p ON p.name = 'Novak Djokovic' WHERE (a.wid = p.pid OR a.lid = p.pid) AND t.date < '2026-12-03' AND a.score NOT LIKE '%W/O%' ORDER BY t.date DESC, CASE a.round WHEN 'F' THEN 1 WHEN 'BR' THEN 2 WHEN '3P' THEN 2 WHEN '3rd/4th' THEN 2 WHEN 'SF' THEN 3 WHEN 'QF' THEN 4 WHEN 'R16' THEN 5 WHEN 'R32' THEN 6 WHEN 'R64' THEN 7 WHEN 'R128' THEN 8 WHEN 'R256' THEN 9 ELSE 10 END, a.match_num DESC LIMIT 1"
+    },
+    {
+      "id": "s10",
+      "difficulty": "simple",
+      "question": "Who were the three highest-ranked Spanish men in the ATP singles rankings as of 2026-12-03, best first?",
+      "tools": ["best_national_players", "top_n_players"],
+      "schema": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 3, "description": "Full names, best-ranked first"},
+      "match": "list",
+      "shape": "column",
+      "sql": "SELECT p.name FROM Rankings r JOIN Players p USING (pid) WHERE p.nationality = 'ESP' AND r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') ORDER BY r.rank LIMIT 3"
+    },
+    {
+      "id": "c01",
+      "difficulty": "complex",
+      "question": "Among Roger Federer, Rafael Nadal and Novak Djokovic, who has the highest winning percentage in matches played against the other two combined? Give that player's combined wins and losses against them.",
+      "tools": ["search_player", "head_to_head"],
+      "schema": {"type": "object", "properties": {"name": {"type": "string"}, "wins": {"type": "integer"}, "losses": {"type": "integer"}}, "required": ["name", "wins", "losses"], "additionalProperties": false},
+      "match": {"name": "text", "wins": "exact", "losses": "exact"},
+      "shape": "row",
+      "sql": "WITH big3 AS (SELECT pid, name FROM Players WHERE name IN ('Roger Federer', 'Rafael Nadal', 'Novak Djokovic')), m AS (SELECT wid, lid FROM ATPMatches WHERE wid IN (SELECT pid FROM big3) AND lid IN (SELECT pid FROM big3) AND score NOT LIKE '%W/O%'), rec AS (SELECT b.name, (SELECT COUNT(*) FROM m WHERE wid = b.pid) AS wins, (SELECT COUNT(*) FROM m WHERE lid = b.pid) AS losses FROM big3 b) SELECT name, wins, losses FROM rec ORDER BY wins * 1.0 / (wins + losses) DESC LIMIT 1"
+    },
+    {
+      "id": "c02",
+      "difficulty": "complex",
+      "question": "How many ATP ranking points did Alexander Zverev gain between the rankings of 2026-08-31 and the rankings of 2026-11-30? (Negative if he lost points.)",
+      "tools": ["search_player", "ranking_at_date"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT (SELECT r.points FROM Rankings r JOIN Players p USING (pid) WHERE p.name = 'Alexander Zverev' AND r.date = '2026-11-30') - (SELECT r.points FROM Rankings r JOIN Players p USING (pid) WHERE p.name = 'Alexander Zverev' AND r.date = '2026-08-31')"
+    },
+    {
+      "id": "c03",
+      "difficulty": "complex",
+      "question": "Who was the youngest player in the ATP singles top 10 as of 2026-12-03?",
+      "tools": ["top_n_players"],
+      "schema": {"type": "string", "description": "Full name"},
+      "match": "text",
+      "shape": "value",
+      "sql": "SELECT p.name FROM Rankings r JOIN Players p USING (pid) WHERE r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') AND r.rank <= 10 ORDER BY p.birthdate DESC LIMIT 1"
+    },
+    {
+      "id": "c04",
+      "difficulty": "complex",
+      "question": "As of 2026-12-03, what was the combined total of ATP ranking points held by the three highest-ranked American men?",
+      "tools": ["best_national_players", "top_n_players"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT SUM(points) FROM (SELECT r.points FROM Rankings r JOIN Players p USING (pid) WHERE p.nationality = 'USA' AND r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') ORDER BY r.rank LIMIT 3)"
+    },
+    {
+      "id": "c05",
+      "difficulty": "complex",
+      "question": "What was Novak Djokovic's win-loss record over the last 10 ATP matches he played before 2026-12-03?",
+      "tools": ["search_player", "recent_matches"],
+      "schema": {"type": "object", "properties": {"wins": {"type": "integer"}, "losses": {"type": "integer"}}, "required": ["wins", "losses"], "additionalProperties": false},
+      "match": {"wins": "exact", "losses": "exact"},
+      "shape": "row",
+      "sql": "WITH p AS (SELECT pid FROM Players WHERE name = 'Novak Djokovic'), m AS (SELECT a.wid, a.lid FROM ATPMatches a JOIN Tournaments t ON a.tourney_id = t.tid AND t.tour = 'atp' WHERE (a.wid = (SELECT pid FROM p) OR a.lid = (SELECT pid FROM p)) AND t.date < '2026-12-03' AND a.score NOT LIKE '%W/O%' ORDER BY t.date DESC, CASE a.round WHEN 'F' THEN 1 WHEN 'BR' THEN 2 WHEN '3P' THEN 2 WHEN '3rd/4th' THEN 2 WHEN 'SF' THEN 3 WHEN 'QF' THEN 4 WHEN 'R16' THEN 5 WHEN 'R32' THEN 6 WHEN 'R64' THEN 7 WHEN 'R128' THEN 8 WHEN 'R256' THEN 9 ELSE 10 END, a.match_num DESC LIMIT 10) SELECT SUM(wid = (SELECT pid FROM p)) AS wins, SUM(lid = (SELECT pid FROM p)) AS losses FROM m"
+    },
+    {
+      "id": "c06",
+      "difficulty": "complex",
+      "question": "What was the average length, in minutes, of the last 5 ATP matches Jannik Sinner played before 2026-12-03? Round to the nearest whole minute.",
+      "tools": ["search_player", "recent_matches"],
+      "schema": {"type": "integer"},
+      "match": "within:5",
+      "shape": "value",
+      "sql": "WITH p AS (SELECT pid FROM Players WHERE name = 'Jannik Sinner'), m AS (SELECT a.minutes FROM ATPMatches a JOIN Tournaments t ON a.tourney_id = t.tid AND t.tour = 'atp' WHERE (a.wid = (SELECT pid FROM p) OR a.lid = (SELECT pid FROM p)) AND t.date < '2026-12-03' AND a.score NOT LIKE '%W/O%' ORDER BY t.date DESC, CASE a.round WHEN 'F' THEN 1 WHEN 'BR' THEN 2 WHEN '3P' THEN 2 WHEN '3rd/4th' THEN 2 WHEN 'SF' THEN 3 WHEN 'QF' THEN 4 WHEN 'R16' THEN 5 WHEN 'R32' THEN 6 WHEN 'R64' THEN 7 WHEN 'R128' THEN 8 WHEN 'R256' THEN 9 ELSE 10 END, a.match_num DESC LIMIT 5) SELECT CAST(ROUND(AVG(minutes)) AS INTEGER) FROM m"
+    },
+    {
+      "id": "c07",
+      "difficulty": "complex",
+      "question": "Which players were in the ATP singles top 10 on 2026-08-31 but not in the top 10 on 2026-11-30?",
+      "tools": ["top_n_players"],
+      "schema": {"type": "array", "items": {"type": "string"}, "description": "Full names"},
+      "match": "set",
+      "shape": "column",
+      "sql": "SELECT p.name FROM Rankings r JOIN Players p USING (pid) WHERE r.date = '2026-08-31' AND r.rank <= 10 AND r.pid NOT IN (SELECT pid FROM Rankings WHERE date = '2026-11-30' AND rank <= 10) ORDER BY r.rank"
+    },
+    {
+      "id": "c08",
+      "difficulty": "complex",
+      "question": "How many different countries were represented in the ATP singles top 20 as of 2026-12-03?",
+      "tools": ["top_n_players"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT COUNT(DISTINCT p.nationality) FROM Rankings r JOIN Players p USING (pid) WHERE r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') AND r.rank <= 20"
+    },
+    {
+      "id": "c09",
+      "difficulty": "complex",
+      "question": "Who won the 2026 ATP Finals singles title, and whom did they beat in the final?",
+      "tools": ["top_n_players", "search_player", "recent_matches"],
+      "schema": {"type": "object", "properties": {"winner": {"type": "string"}, "runner_up": {"type": "string"}}, "required": ["winner", "runner_up"], "additionalProperties": false},
+      "match": {"winner": "text", "runner_up": "text"},
+      "shape": "row",
+      "sql": "SELECT a.wname AS winner, a.lname AS runner_up FROM ATPMatches a JOIN Tournaments t ON a.tourney_id = t.tid AND t.tour = 'atp' WHERE t.name = 'ATP Finals' AND t.date LIKE '2026-%' AND a.round = 'F'"
+    },
+    {
+      "id": "c10",
+      "difficulty": "complex",
+      "question": "How many players in the ATP singles top 5 as of 2026-12-03 are left-handed?",
+      "tools": ["top_n_players", "search_player", "get_player_profile"],
+      "schema": {"type": "integer"},
+      "match": "exact",
+      "shape": "value",
+      "sql": "SELECT COUNT(*) FROM Rankings r JOIN Players p USING (pid) WHERE r.date = (SELECT MAX(date) FROM Rankings WHERE date <= '2026-12-03') AND r.rank <= 5 AND p.dominant_hand = 'L'"
+    }
+  ]
+}

@@ -6,3 +6,4 @@ tennis_data.db.tmp
 .claude
 dist/
 *.egg-info/
+benchmark/results/

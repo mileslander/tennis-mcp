@@ -1,0 +1,49 @@
+{
+  "db_built_at": "2026-12-03T10:22:56.975234+00:00",
+  "answers": {
+    "s01": 183,
+    "s02": "San Candido",
+    "s03": "left",
+    "s04": 2015,
+    "s05": {
+      "name": "Alexander Zverev",
+      "points": 10350
+    },
+    "s06": 4,
+    "s07": 1,
+    "s08": {
+      "federer_wins": 16,
+      "nadal_wins": 24
+    },
+    "s09": "Rinky Hijikata",
+    "s10": [
+      "Carlos Alcaraz",
+      "Rafael Jodar",
+      "Alejandro Davidovich Fokina"
+    ],
+    "c01": {
+      "name": "Rafael Nadal",
+      "wins": 53,
+      "losses": 47
+    },
+    "c02": 2560,
+    "c03": "Rafael Jodar",
+    "c04": 12460,
+    "c05": {
+      "wins": 7,
+      "losses": 3
+    },
+    "c06": 157,
+    "c07": [
+      "Felix Auger-Aliassime",
+      "Novak Djokovic",
+      "Alex de Minaur"
+    ],
+    "c08": 12,
+    "c09": {
+      "winner": "Carlos Alcaraz",
+      "runner_up": "Alexander Zverev"
+    },
+    "c10": 1
+  }
+}
