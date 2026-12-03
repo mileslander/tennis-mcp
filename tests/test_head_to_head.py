@@ -62,3 +62,13 @@ def test_unknown_h2h():
 
     with pytest.raises(ToolError):
         server.head_to_head(unknown_pid, unknown_pid)
+
+@pytest.mark.usefixtures("test_db")
+def test_walkover_not_counted():
+    # Federer's only "win" over Djokovic in the test data is a walkover.
+    novak_pid = "A001"
+    roger_pid = "A003"
+
+    h2h_result = server.head_to_head(novak_pid, roger_pid)
+
+    assert h2h_result["players"] == [{"pid": novak_pid, "name": "Novak Djokovic", "wins": 3}, {"pid": roger_pid, "name": "Roger Federer", "wins": 0}]

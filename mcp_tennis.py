@@ -123,6 +123,11 @@ def _freshness(conn) -> dict:
         )
     return info
 
+# Walkovers ('W/O') are recorded as wins but were never played, so official records leave them out.
+# Retirements and defaults were partly played and do count.
+NOT_WALKOVER = "UPPER(TRIM(COALESCE(score, ''))) <> 'W/O'"
+
+
 def _date_validation(date: str) -> str:
     try:
         parsed = Date.fromisoformat(date).isoformat()
@@ -169,11 +174,12 @@ def get_player_profile(pid: str) -> dict:
 
 @mcp.tool()
 def head_to_head(p1_id: str, p2_id: str) -> dict:
-    """Career head-to-head record between two players (ATP and WTA). 
-    Pass each player's id separately. (get a player's id from search_player)"""
+    """Career head-to-head record between two players (ATP and WTA), counting matches played
+    (walkovers excluded, as in official records). Pass each player's id separately.
+    (get a player's id from search_player)"""
 
-    wins_query = """SELECT (SELECT COUNT(*) FROM ATPMatches WHERE wid = :w AND lid = :l)
-                         + (SELECT COUNT(*) FROM WTAMatches WHERE wid = :w AND lid = :l);"""
+    wins_query = f"""SELECT (SELECT COUNT(*) FROM ATPMatches WHERE wid = :w AND lid = :l AND {NOT_WALKOVER})
+                          + (SELECT COUNT(*) FROM WTAMatches WHERE wid = :w AND lid = :l AND {NOT_WALKOVER});"""
     name_query = "SELECT name FROM Players WHERE pid = ?;"
 
     with _connect() as conn:
@@ -328,7 +334,7 @@ def recent_matches(pid: str, num_matches: int, date: str | None = None) -> dict:
     query = f"""SELECT Tournaments.name as tournament, Tournaments.date, ATPMatches.round, ATPMatches.wname, ATPMatches.wseed, ATPMatches.wrank, 
     ATPMatches.lname, ATPMatches.lseed, ATPMatches.lrank, ATPMatches.score, ATPMatches.minutes FROM ATPMatches INNER JOIN Tournaments on 
     ATPMatches.tourney_id = Tournaments.tid AND Tournaments.tour = 'atp' WHERE (ATPMatches.wid = :p OR ATPMatches.lid = :p) 
-    AND (:d is NULL OR Tournaments.date <= :d) ORDER BY Tournaments.date DESC, {round_ordering} LIMIT :l;"""
+    AND (:d is NULL OR Tournaments.date <= :d) AND {NOT_WALKOVER} ORDER BY Tournaments.date DESC, {round_ordering} LIMIT :l;"""
 
     with _connect() as conn:
 

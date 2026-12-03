@@ -200,6 +200,8 @@ INSERT INTO ATPMatches (tourney_id, match_num, wid, wseed, wname, wrank, wrank_p
     (2025404, 1, 'A006', NULL, 'Sam Taylor', 64, 910, 'A002', 2, 'Rafael Nadal', 2, 7260, '7-5 6-7(6) 6-4', 3, 'R32', 178, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
     (2025404, 2, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A003', 3, 'Roger Federer', 4, 4790, '6-4 6-4', 3, 'SF', 95, 15, 1, 57, 34, 26, 13, 10, 2, 4, 4, 1, 68, 42, 32, 14, 10, 3, 5),
     (2025404, 3, 'A001', 1, 'Novak Djokovic', 1, 11000, 'A006', NULL, 'Sam Taylor', 64, 910, '6-2 6-1', 3, 'F', 61, 8, 4, 45, 27, 18, 9, 8, 0, 1, 9, 2, 42, 26, 19, 7, 7, 1, 1),
+    -- Walkover: never played, so it must not count in head-to-heads or recent matches.
+    (2025404, 4, 'A003', 3, 'Roger Federer', 4, 4790, 'A001', 1, 'Novak Djokovic', 1, 11000, 'W/O', 3, 'QF', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
     (2025520, 1, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A004', 9, 'Andy Murray', 14, 2260, '6-1 6-2 6-3', 5, 'QF', 112, 14, 5, 78, 46, 30, 18, 12, 6, 6, 11, 3, 80, 53, 40, 15, 12, 0, 0),
     (2025520, 2, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A003', 4, 'Roger Federer', 4, 4790, '6-3 6-4 6-2', 5, 'SF', 131, 2, 2, 78, 47, 31, 15, 14, 2, 7, 6, 4, 72, 41, 26, 15, 13, 0, 4),
     (2025520, 3, 'A002', 2, 'Rafael Nadal', 2, 7260, 'A001', 1, 'Novak Djokovic', 1, 11000, '6-4 6-3 2-6 7-5', 5, 'F', 224, 5, 2, 110, 62, 44, 27, 20, 2, 2, 8, 3, 125, 87, 59, 18, 19, 7, 7);
@@ -213,6 +215,8 @@ INSERT INTO WTAMatches (tourney_id, match_num, wid, wseed, wname, wrank, wrank_p
     (2024540, 2, 'W001', 1, 'Serena Williams', 1, 11000, 'W002', 3, 'Venus Williams', 4, 4790, '6-2 6-4', 3, 'F', 79, 7, 5, 51, 29, 22, 11, 9, 1, 3, 12, 1, 58, 33, 25, 14, 9, 0, 3),
     (2025520, 1, 'W004', 3, 'Simona Halep', 3, 5690, 'W001', 1, 'Serena Williams', 1, 11000, '6-4 3-6 6-3', 3, 'SF', 131, 10, 4, 84, 49, 31, 17, 14, 2, 7, 13, 5, 98, 64, 44, 16, 14, 0, 0),
     (2025520, 2, 'W004', 3, 'Simona Halep', 3, 5690, 'W003', 2, 'Maria Sharapova', 2, 7260, '6-2 6-3', 3, 'F', 77, 5, 1, 52, 30, 23, 11, 9, 0, 1, 14, 1, 51, 31, 23, 10, 8, 3, 4),
+    -- Walkover, lowercase as it sometimes appears in the source data.
+    (2025520, 3, 'W002', 4, 'Venus Williams', 4, 4790, 'W001', 1, 'Serena Williams', 1, 11000, 'w/o', 3, 'QF', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
     (2025808, 1, 'W001', 1, 'Serena Williams', 1, 11000, 'W003', 3, 'Maria Sharapova', 3, 5690, '6-3 6-3', 3, 'RR', 74, 9, 1, 50, 33, 26, 9, 9, 1, 4, 3, 3, 49, 33, 23, 7, 9, 0, 1),
     (2025808, 2, 'W001', 1, 'Serena Williams', 1, 11000, 'W004', 2, 'Simona Halep', 2, 7260, '7-5 6-4', 3, 'F', 98, 4, 1, 63, 35, 26, 16, 11, 0, 0, 13, 0, 69, 38, 25, 18, 11, 0, 4);
 
