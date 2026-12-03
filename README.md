@@ -1,5 +1,8 @@
 # mcp-tennis 🎾
 
+[![mcp-tennis MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/mileslander/tennis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/mileslander/tennis-mcp)
+[![PyPI](https://img.shields.io/pypi/v/mcp-tennis.svg)](https://pypi.org/project/mcp-tennis/)
+
 An MCP server for professional tennis data: player profiles, head-to-heads, recent matches, and ATP rankings. Ask your AI assistant things like:
 
 - *"What's the head-to-head between Sinner and Alcaraz?"*
